@@ -2,359 +2,544 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Schlag den Toni</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schlag den Toni - Normal & Multiplayer</title>
     <style>
-        body { 
-            font-family: 'Comic Sans MS', Arial; margin: 0; padding: 0;
-            background: linear-gradient(45deg, #87CEEB 0%, #98D8C8 25%, #F8B500 50%, #FF69B4 75%, #FFD700 100%);
-            background-size: 400% 400%; animation: rainbowBG 8s ease infinite; min-height: 100vh;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        @keyframes rainbowBG { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-        
-        body::before {
-            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: radial-gradient(2px 2px at 20px 30px, #FFF, transparent),
-                              radial-gradient(2px 2px at 40px 70px, #FFD700, transparent);
-            background-repeat: repeat; background-size: 200px 100px; animation: sparkle 3s linear infinite;
-            pointer-events: none; z-index: 1;
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            height: 100vh;
+            overflow: hidden;
         }
-        @keyframes sparkle { to { transform: translateY(50px) rotate(1deg); } }
-
-        .screen { display: none; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; 
-                  padding: 20px; box-sizing: border-box; text-align: center; overflow-y: auto; z-index: 2; }
-        .screen.active { display: block; }
-
-        header { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); color: #333; 
-                 padding: 25px; border-radius: 30px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-                 border: 5px solid #FF6B35; }
-
-        button { background: linear-gradient(45deg, #FF6B35, #F7931E); color: white; border: none; 
-                 padding: 15px 25px; margin: 8px; font-size: 16px; border-radius: 20px; cursor: pointer; 
-                 font-weight: bold; transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
-        button:hover:not(:disabled) { transform: scale(1.05) translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
-        button:disabled { background: #ccc; cursor: not-allowed; transform: none; }
-        button.back { background: linear-gradient(45deg, #6C757D, #495057); font-size: 14px; padding: 10px 20px; }
-
-        input { padding: 15px; font-size: 20px; border: 3px solid #FF6B35; border-radius: 20px; width: 350px; 
-                font-family: inherit; text-align: center; margin: 10px; }
-
-        #gameBox { width: 450px; height: 550px; margin: 30px auto; cursor: pointer; position: relative; 
-                   background: linear-gradient(135deg, #D2B48C 0%, #DEB887 20%, #F4A460 80%, #D2B48C 100%);
-                   border: 8px solid #8B4513; border-radius: 25px; box-shadow: inset 0 0 30px rgba(139,69,19,0.5), 0 20px 50px rgba(0,0,0,0.4); }
-        #gameBox::before { content: "KARTON"; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); 
-                          font-size: 28px; font-weight: bold; color: #8B4513; text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
-                          background: rgba(255,255,255,0.3); padding: 8px 20px; border-radius: 15px; }
-
-        #credits, #hp { font-size: 32px; font-weight: bold; margin: 20px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
-        #credits { color: #FFD700; } #hp { color: #FF4757; }
-        #weaponInfo, #playerName { font-size: 20px; color: #2ED573; margin: 15px; font-weight: bold; }
-
-        .rules-box { background: rgba(255,255,255,0.95) !important; padding: 50px !important; border-radius: 30px !important; 
-                     max-width: 900px !important; margin: 20px auto !important; box-shadow: 0 20px 50px rgba(0,0,0,0.4) !important;
-                     border: 6px solid #FF6B35 !important; font-size: 24px !important; line-height: 1.7 !important; }
-
-        .weapon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 1000px; margin: 20px auto; }
-        .weapon-btn { padding: 18px; font-size: 14px; border-radius: 15px; }
-
-        .credits { font-size: 16px; color: #2F3542; margin: 15px 0; font-weight: bold; }
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            flex-direction: column;
+        }
+        .screen.active {
+            display: flex;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.8);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        h2 {
+            font-size: 2em;
+            margin: 20px 0;
+            color: #4ecdc4;
+        }
+        input {
+            padding: 20px;
+            font-size: 1.5em;
+            border: 3px solid #4ecdc4;
+            border-radius: 10px;
+            width: 350px;
+            max-width: 90vw;
+            margin: 20px;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            margin: 15px;
+            border-radius: 12px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+        button.nav, button.mode {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            font-size: 1.5em;
+            padding: 25px 50px;
+        }
+        button.multiplayer {
+            background: linear-gradient(45deg, #ff9f43, #ff6b6b);
+        }
+        #game-container {
+            max-width: 900px;
+            text-align: center;
+        }
+        #toni-box {
+            width: 280px;
+            height: 320px;
+            margin: 30px auto;
+            background: linear-gradient(45deg, #8B4513, #A0522D);
+            border: 8px solid #654321;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        }
+        #toni-box:hover {
+            transform: scale(1.02);
+        }
+        #toni-box:active {
+            transform: scale(0.98);
+        }
+        #toni-stick {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+        }
+        .head { width: 60px; height: 60px; background: #f39c12; border-radius: 50%; margin: 0 auto 10px; position: relative; }
+        .head::before { content: '😬'; position: absolute; top: 15px; left: 50%; transform: translateX(-50%); font-size: 24px; }
+        .body { width: 40px; height: 80px; background: #3498db; border-radius: 20px 20px 10px 10px; margin: 0 auto 15px; }
+        .arms { position: absolute; top: 45px; left: -25px; right: -25px; display: flex; justify-content: space-between; }
+        .arm { width: 20px; height: 40px; background: #f39c12; border-radius: 10px; }
+        .legs { display: flex; justify-content: space-around; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); }
+        .leg { width: 15px; height: 40px; background: #2c3e50; border-radius: 8px 8px 20px 20px; }
+        #stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .stat {
+            background: rgba(0,0,0,0.7);
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.4em;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        .weapon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            max-width: 1000px;
+        }
+        .weapon {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #4ecdc4;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .weapon:hover {
+            border-color: #ff6b6b;
+            box-shadow: 0 10px 30px rgba(255,107,107,0.4);
+            transform: translateY(-5px);
+        }
+        .weapon.current {
+            border-color: #ffd700;
+            background: linear-gradient(45deg, rgba(255,215,0,0.3), rgba(255,107,107,0.2));
+            box-shadow: 0 0 25px #ffd700;
+        }
+        .multiplayer-info {
+            background: rgba(255,159,67,0.2);
+            border: 2px solid #ff9f43;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
-    <!-- NAMENSEINGABE -->
-    <div id="nameScreen" class="screen active">
-        <header>
-            <h1 style="font-size: 3.5em;">🎮 SCHLAG DEN TONI 🎮</h1>
-            <div class="credits">Entwickelt von Liam Joss Ottaro & Rafael | Made in Germany 🇩🇪</div>
-        </header>
+    <!-- Hauptmenü mit Modus-Wahl -->
+    <div id="main-menu" class="screen active">
+        <h1>👊 SCHLAG DEN TONI 👊</h1>
+        <div style="font-size: 1.5em; margin-bottom: 40px; max-width: 600px;">
+            Wähle deinen Modus! 🎮
+        </div>
         
-        <div style="background: rgba(255,255,255,0.9); padding: 40px; border-radius: 30px; max-width: 500px; margin: 0 auto; box-shadow: 0 15px 40px rgba(0,0,0,0.3);">
-            <h2 style="color: #FF6B35;">👤 Gib bitte deinen Namen ein:</h2>
-            <input type="text" id="playerNameInput" placeholder="Gib bitte deinen Namen ein..." maxlength="20" autofocus>
-            <br><button onclick="setPlayerName()">▶️ SPIEL STARTEN</button>
+        <div style="margin: 30px 0;">
+            <input type="text" id="player-name" placeholder="Deinen Namen eingeben..." maxlength="15">
+        </div>
+        
+        <div style="margin: 40px 0;">
+            <button class="mode" onclick="startNormalMode()">🏆 NORMALMODUS<br>(500 HP Toni)</button>
+            <button class="mode multiplayer" onclick="startMultiplayerMode()">👥 MULTIPLAYER<br>(1000 HP Boss)</button>
         </div>
     </div>
 
-    <!-- HAUPTMENÜ -->
-    <div id="mainMenu" class="screen">
-        <header>
-            <h1>🏠 HAUPTMENÜ</h1>
-            <div id="menuPlayerName" class="credits"></div>
-        </header>
+    <!-- Normalmodus Spiel -->
+    <div id="normal-game" class="screen">
+        <div id="game-container">
+            <h2 id="normal-player-name">Spieler</h2>
+            <div id="normal-toni-box" onclick="tapNormalToni()">
+                <div id="normal-toni-stick">
+                    <div class="head"></div>
+                    <div class="body"></div>
+                    <div class="arms">
+                        <div class="arm"></div>
+                        <div class="arm"></div>
+                    </div>
+                    <div class="legs">
+                        <div class="leg"></div>
+                        <div class="leg"></div>
+                    </div>
+                </div>
+                <div style="position: absolute; bottom: 10px; width: 100%; font-size: 1.5em; font-weight: bold; color: white;">TONI</div>
+            </div>
 
-        <div class="rules-box">
-            <h2 style="font-size: 3em; color: #FF6B35;">📖 SPIELREGELN</h2>
-            <div style="font-size: 26px; line-height: 1.8;">
-                <p>🎯 <strong>Klicke TONI</strong> im <span style="color: #8B4513; font-size: 28px;">KARTON-KASTEN</span>!</p>
-                <p>💰 <strong>Credits sammeln</strong> → <strong>WERKSTATT</strong> für <strong>20 WAFFEN</strong>!</p>
-                <p>⚔️ <strong>JEDER KAUF = 1 WAFFE</strong> – nach Gebrauch <span style="color: #FF4757;">NEU KAUFEN</span>!</p>
-                <p>💾 <strong>NUR WAFFEN brauchen Munition</strong> – Baseballschläger nie!</p>
-                <p>☢️ <strong>NUKLEARBOMBE</strong> = <span style="color: #FF0000; font-size: 32px;">TONI SOFORT TOT</span>! (1 Kauf = 1 Bombe)</p>
-                <p>🎉 <strong>+100 Credits Bonus</strong> wenn Toni zerstört ist!</p>
+            <div id="normal-stats">
+                <div class="stat">❤️ <span id="normal-hp">500</span>/500</div>
+                <div class="stat">💰 $<span id="normal-money">0</span></div>
+                <div class="stat">⭐ <span id="normal-xp">0</span></div>
+                <div class="stat">🔫 <span id="normal-weapon">Baseballschläger</span></div>
+            </div>
+
+            <div style="margin: 40px 0;">
+                <button class="nav" onclick="showNormalWeaponShop()">⚔️ WAFFENSHOP</button>
+                <button class="nav" onclick="showMainMenuFromNormal()">🏠 HAUPTMENÜ</button>
             </div>
         </div>
-
-        <button onclick="showGame()">🚀 ZUM SPIEL</button>
-        <button onclick="showWorkshop()">🔧 WERKSTATT (20 Waffen)</button>
-        <button class="back" onclick="showNameScreen()">👤 Neuer Name</button>
     </div>
 
-    <!-- SPIELFELD -->
-    <div id="gameScreen" class="screen">
-        <header>
-            <h1>⚔️ SCHLAG TONI!</h1>
-            <div id="gamePlayerName" style="font-size: 18px; color: #00CEC9;"></div>
-            <button class="back" onclick="showMainMenu()">🏠 Hauptmenü</button>
-            <button onclick="showWorkshop()">🔧 Werkstatt</button>
-        </header>
+    <!-- Multiplayer Modus -->
+    <div id="multiplayer-game" class="screen">
+        <div id="multi-container">
+            <h2 id="multi-player-name">Spieler</h2>
+            
+            <div class="multiplayer-info">
+                <div style="font-size: 1.4em; color: #ff9f43;">👥 MULTIPLAYER MODUS</div>
+                <div id="multi-hp-display">1000/1000</div>
+            </div>
 
-        <div id="credits">💰 Credits: 0</div>
-        <div id="hp">❤️ Toni HP: 1000</div>
-        <div id="weaponInfo"></div>
+            <div id="multi-toni-box" onclick="tapMultiToni()">
+                <div id="multi-toni-stick">
+                    <div class="head"></div>
+                    <div class="body"></div>
+                    <div class="arms">
+                        <div class="arm"></div>
+                        <div class="arm"></div>
+                    </div>
+                    <div class="legs">
+                        <div class="leg"></div>
+                        <div class="leg"></div>
+                    </div>
+                </div>
+                <div style="position: absolute; bottom: 10px; width: 100%; font-size: 1.5em; font-weight: bold; color: white;">BOSS TONI</div>
+            </div>
 
-        <div id="gameBox" onclick="hitToni()">
-            <canvas id="toniCanvas" width="450" height="550"></canvas>
+            <div id="multi-stats">
+                <div class="stat">❤️ <span id="multi-hp-stat">1000</span>/1000</div>
+                <div class="stat">💰 $<span id="multi-money">0</span></div>
+                <div class="stat">⭐ <span id="multi-xp">0</span></div>
+                <div class="stat">🔫 <span id="multi-weapon">Baseballschläger</span></div>
+            </div>
+
+            <div style="margin: 40px 0;">
+                <button class="nav" onclick="showMultiWeaponShop()">⚔️ WAFFENSHOP</button>
+                <button class="nav" onclick="showMainMenuFromMulti()">🏠 HAUPTMENÜ</button>
+            </div>
         </div>
     </div>
 
-    <!-- WERKSTATT -->
-    <div id="workshopScreen" class="screen">
-        <header>
-            <h1>🔧 WERKSTATT</h1>
-            <button class="back" onclick="showGame()">⚔️ Spiel</button>
-            <button class="back" onclick="showMainMenu()">🏠 Menü</button>
-        </header>
-
-        <h2>💰 Credits: <span id="wsCredits">0</span></h2>
-        <div id="wsPlayerName" style="font-size: 20px; color: #00CEC9;"></div>
-        
-        <h3 style="color: #FF6B35;">🔫 20 WAFFEN Kaufen (1 Klick = 1 Waffe)</h3>
-        <div class="weapon-grid">
-            <button class="weapon-btn" id="hammerBtn" onclick="buyWeapon('hammer')">🔨 Hammer<br>10</button>
-            <button class="weapon-btn" id="schwertBtn" onclick="buyWeapon('schwert')">⚔️ Schwert<br>15</button>
-            <button class="weapon-btn" id="axtBtn" onclick="buyWeapon('axt')">🪓 Axt<br>20</button>
-            <button class="weapon-btn" id="pistoleBtn" onclick="buyWeapon('pistole')">🔫 Pistole<br>25</button>
-            <button class="weapon-btn" id="bogenBtn" onclick="buyWeapon('bogen')">🏹 Bogen<br>35</button>
-            <button class="weapon-btn" id="shotgunBtn" onclick="buyWeapon('shotgun')">🔫 Shotgun<br>50</button>
-            <button class="weapon-btn" id="katanaBtn" onclick="buyWeapon('katana')">🗡️ Katana<br>60</button>
-            <button class="weapon-btn" id="mgBtn" onclick="buyWeapon('mg')">🔥 MG<br>80</button>
-            <button class="weapon-btn" id="dynamitBtn" onclick="buyWeapon('dynamit')">🧨 Dynamit<br>90</button>
-            <button class="weapon-btn" id="granateBtn" onclick="buyWeapon('granate')">💣 Granate<br>120</button>
-            <button class="weapon-btn" id="raketeBtn" onclick="buyWeapon('rakete')">🚀 Rakete<br>200</button>
-            <button class="weapon-btn" id="plasmaBtn" onclick="buyWeapon('plasma')">💠 Plasma<br>250</button>
-            <button class="weapon-btn" id="laserBtn" onclick="buyWeapon('laser')">🔦 Laser<br>300</button>
-            <button class="weapon-btn" id="flammenBtn" onclick="buyWeapon('flammen')">🔥 Flammenwerfer<br>400</button>
-            <button class="weapon-btn" id="blitzBtn" onclick="buyWeapon('blitz')">⚡ Blitz<br>500</button>
-            <button class="weapon-btn" id="kanoneBtn" onclick="buyWeapon('kanone')">💥 Kanone<br>600</button>
-            <button class="weapon-btn" id="meteorBtn" onclick="buyWeapon('meteor')">☄️ Meteor<br>700</button>
-            <button class="weapon-btn" id="tsunamiBtn" onclick="buyWeapon('tsunami')">🌊 Tsunami<br>800</button>
-            <button class="weapon-btn" id="blackholeBtn" onclick="buyWeapon('blackhole')">🕳️ Black Hole<br>900</button>
-            <button class="weapon-btn" id="nukeBtn" onclick="buyWeapon('nuke')">☢️ NUKLEARBOMBE<br>1000</button>
+    <!-- Normal Waffen Shop (JETZT FIX!) -->
+    <div id="normal-weapon-shop" class="screen">
+        <h1>⚔️ WAFFENSHOP</h1>
+        <h2 id="normal-shop-money">Geld: $0</h2>
+        <div id="normal-weapon-grid" class="weapon-grid"></div>
+        <div style="margin-top: 30px;">
+            <button class="nav" onclick="showNormalGame()">🎮 ZUM SPIEL</button>
         </div>
+    </div>
 
-        <h3>💾 Munition (für Waffen)</h3>
-        <button onclick="buyAmmo()">💾 +50 Munition (20 Credits)</button>
-        <div style="font-size: 24px; margin: 20px;">Munition: <span id="wsAmmo">100</span></div>
+    <!-- Multi Waffen Shop (JETZT FIX!) -->
+    <div id="multi-weapon-shop" class="screen">
+        <h1>⚔️ MULTI WAFFENSHOP</h1>
+        <h2 id="multi-shop-money">Geld: $0</h2>
+        <div id="multi-weapon-grid" class="weapon-grid"></div>
+        <div style="margin-top: 30px;">
+            <button class="nav" onclick="showMultiGame()">🎮 ZUM SPIEL</button>
+        </div>
     </div>
 
     <script>
-        // GAME STATE
-        let credits = 0, hp = 1000, ammo = 100, playerName = '', godMode = false;
-        let currentWeapon = 'baseball', weaponInventory = {};
-        
-        // 20 WAFFEN - KOMPLETT!
-        const weaponData = {
-            baseball: { power: 1, ammoUse: 0, emoji: '⚾', infinite: true, name: 'Baseballschläger' },
-            hammer: { power: 25, ammoUse: 0, emoji: '🔨', name: 'Hammer' },
-            schwert: { power: 35, ammoUse: 0, emoji: '⚔️', name: 'Schwert' },
-            axt: { power: 45, ammoUse: 0, emoji: '🪓', name: 'Axt' },
-            pistole: { power: 50, ammoUse: 2, emoji: '🔫', name: 'Pistole' },
-            bogen: { power: 60, ammoUse: 1, emoji: '🏹', name: 'Bogen' },
-            shotgun: { power: 80, ammoUse: 5, emoji: '🔫', name: 'Shotgun' },
-            katana: { power: 100, ammoUse: 0, emoji: '🗡️', name: 'Katana' },
-            mg: { power: 120, ammoUse: 3, emoji: '🔥', name: 'Maschinengewehr' },
-            dynamit: { power: 150, ammoUse: 10, emoji: '🧨', name: 'Dynamit' },
-            granate: { power: 200, ammoUse: 15, emoji: '💣', name: 'Granate' },
-            rakete: { power: 300, ammoUse: 25, emoji: '🚀', name: 'Rakete' },
-            plasma: { power: 350, ammoUse: 8, emoji: '💠', name: 'Plasma' },
-            laser: { power: 400, ammoUse: 4, emoji: '🔦', name: 'Laser' },
-            flammen: { power: 450, ammoUse: 6, emoji: '🔥', name: 'Flammenwerfer' },
-            blitz: { power: 500, ammoUse: 12, emoji: '⚡', name: 'Blitz' },
-            kanone: { power: 600, ammoUse: 20, emoji: '💥', name: 'Kanone' },
-            meteor: { power: 700, ammoUse: 30, emoji: '☄️', name: 'Meteor' },
-            tsunami: { power: 800, ammoUse: 40, emoji: '🌊', name: 'Tsunami' },
-            blackhole: { power: 900, ammoUse: 50, emoji: '🕳️', name: 'Black Hole' },
-            nuke: { power: 9999, ammoUse: 0, emoji: '☢️', name: 'Nuklearbombe' }
-        };
-        
-        const prices = {
-            hammer:10, schwert:15, axt:20, pistole:25, bogen:35, shotgun:50, katana:60, mg:80,
-            dynamit:90, granate:120, rakete:200, plasma:250, laser:300, flammen:400, blitz:500,
-            kanone:600, meteor:700, tsunami:800, blackhole:900, nuke:1000, ammo:20
+        let gameState = {
+            currentMode: 'normal',
+            normal: {
+                playerName: '',
+                hp: 500,
+                maxHp: 500,
+                money: 0,
+                xp: 0,
+                currentWeapon: 0,
+                kills: 0
+            },
+            multiplayer: {
+                playerName: '',
+                hp: 1000,
+                maxHp: 1000,
+                money: 0,
+                xp: 0,
+                currentWeapon: 0,
+                kills: 0
+            }
         };
 
-        // GEHEIMER GOD MODE - UNSICHTBAR!
-        function setPlayerName() {
-            playerName = document.getElementById('playerNameInput').value.trim();
-            
-            // **GEHEIMER CODE "Lijo0515"** - Nicht sichtbar für andere Spieler!
-            if (playerName === 'Lijo0515') {
-                godMode = true;
-                credits = 999999;
-                Object.keys(weaponData).forEach(w => {
-                    if (!weaponData[w].infinite) weaponInventory[w] = 99;
-                });
-                ammo = 999;
-                alert('🔥 DU HAST DEN GOTT-MODUS FREIGESCHALTET! 🔥\n(Andere Spieler sehen das nicht)');
-                playerName = 'Lijo0515'; // Zeigt normalen Namen
-            }
-            
-            showMainMenu();
-            updateAllDisplays();
+        const weapons = [
+            {name: "🥎 Baseballschläger", damage: 1, price: 0},
+            {name: "🌿 Holzknüppel", damage: 3, price: 20},
+            {name: "🔩 Eisenrohr", damage: 7, price: 80},
+            {name: "🔨 Hammer", damage: 15, price: 200},
+            {name: "🔫 Pistole", damage: 25, price: 500},
+            {name: "🔫 Pumpgun", damage: 40, price: 1000},
+            {name: "💥 Shotgun", damage: 60, price: 2000},
+            {name: "🎯 AK-47", damage: 130, price: 7000},
+            {name: "💣 Granatwerfer", damage: 200, price: 12000},
+            {name: "🚀 Raketenwerfer", damage: 300, price: 20000},
+            {name: "🔥 Flammenwerfer", damage: 450, price: 35000},
+            {name: "⚡ Laserpistole", damage: 650, price: 55000},
+            {name: "🌌 Plasmakanone", damage: 900, price: 85000},
+            {name: "⚡ Railgun", damage: 1200, price: 130000},
+            {name: "🔩 Tesla-Spule", damage: 1700, price: 200000},
+            {name: "⚛️ Partikelstrahl", damage: 2500, price: 350000},
+            {name: "🌑 Antimaterie", damage: 4000, price: 600000},
+            {name: "🕳️ Schwarzes Loch", damage: 7000, price: 1000000},
+            {name: "☢️ ATOMBOMBE ☢️", damage: Infinity, price: 2000000}
+        ];
+
+        // === SPEICHERN/LADEN ===
+        function saveGame() {
+            localStorage.setItem('schlagDenToni_fixed', JSON.stringify(gameState));
         }
 
-        // Rest des Codes bleibt identisch...
+        function loadGame() {
+            const saved = localStorage.getItem('schlagDenToni_fixed');
+            if (saved) {
+                Object.assign(gameState, JSON.parse(saved));
+                // Sicherstellen Waffen-Index gültig
+                gameState.normal.currentWeapon = Math.min(gameState.normal.currentWeapon || 0, weapons.length - 1);
+                gameState.multiplayer.currentWeapon = Math.min(gameState.multiplayer.currentWeapon || 0, weapons.length - 1);
+            }
+        }
+
+        // === NORMAL MODUS ===
+        function updateNormalDisplay() {
+            const state = gameState.normal;
+            document.getElementById('normal-hp').textContent = state.hp;
+            document.getElementById('normal-money').textContent = Math.floor(state.money).toLocaleString();
+            document.getElementById('normal-xp').textContent = state.xp.toLocaleString();
+            document.getElementById('normal-weapon').textContent = weapons[state.currentWeapon].name;
+            document.getElementById('normal-player-name').textContent = state.playerName;
+            document.getElementById('normal-shop-money').textContent = `Geld: $${Math.floor(state.money).toLocaleString()}`;
+        }
+
+        function updateNormalWeaponShop() {
+            const state = gameState.normal;
+            const grid = document.getElementById('normal-weapon-grid');
+            let html = '';
+            
+            weapons.forEach((weapon, index) => {
+                const isCurrent = index === state.currentWeapon;
+                const canAfford = state.money >= weapon.price;
+                html += `
+                    <div class="weapon ${isCurrent ? 'current' : ''}" onclick="buyNormalWeapon(${index})">
+                        <div style="font-size: 1.6em; font-weight: bold;">${weapon.name}</div>
+                        <div style="color: ${weapon.damage === Infinity ? '#ff4444' : '#4ecdc4'}; font-size: 1.4em;">
+                            Schaden: ${weapon.damage === Infinity ? '∞' : weapon.damage}
+                        </div>
+                        <div style="font-size: 1.5em; margin-top: 10px; color: ${canAfford ? '#4ecdc4' : '#ff6b6b'}">
+                            ${weapon.price === 0 ? 'START' : `$${weapon.price.toLocaleString()}`}
+                        </div>
+                        ${canAfford ? '✅' : '❌'}
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        function tapNormalToni() {
+            const state = gameState.normal;
+            let damage = weapons[state.currentWeapon].damage;
+            
+            if (damage === Infinity) {
+                state.hp = 0;
+            } else {
+                state.hp -= damage;
+                state.money += damage;
+            }
+
+            if (state.hp <= 0) {
+                state.kills++;
+                state.xp += 500;
+                state.money += 500;
+                state.hp = state.maxHp;
+                if (state.kills % 10 === 0) {
+                    alert(`💥 KILL #${state.kills}! +500$ BONUS! 🎉`);
+                }
+            }
+            updateNormalDisplay();
+            saveGame();
+        }
+
+        function buyNormalWeapon(index) {
+            const state = gameState.normal;
+            if (index <= state.currentWeapon) {
+                alert('Diese Waffe hast du schon! 💪');
+                return;
+            }
+            const weapon = weapons[index];
+            if (state.money >= weapon.price) {
+                state.money -= weapon.price;
+                state.currentWeapon = index;
+                updateNormalDisplay();
+                updateNormalWeaponShop();
+                alert(`✅ ${weapon.name} gekauft!`);
+                saveGame();
+            } else {
+                alert(`💰 Brauchst noch $${Math.ceil(weapon.price - state.money).toLocaleString()}`);
+            }
+        }
+
+        // === MULTI MODUS ===
+        function updateMultiDisplay() {
+            const state = gameState.multiplayer;
+            document.getElementById('multi-hp-stat').textContent = state.hp;
+            document.getElementById('multi-hp-display').textContent = `${state.hp}/${state.maxHp}`;
+            document.getElementById('multi-money').textContent = Math.floor(state.money).toLocaleString();
+            document.getElementById('multi-xp').textContent = state.xp.toLocaleString();
+            document.getElementById('multi-weapon').textContent = weapons[state.currentWeapon].name;
+            document.getElementById('multi-player-name').textContent = state.playerName;
+            document.getElementById('multi-shop-money').textContent = `Geld: $${Math.floor(state.money).toLocaleString()}`;
+        }
+
+        function updateMultiWeaponShop() {
+            const state = gameState.multiplayer;
+            const grid = document.getElementById('multi-weapon-grid');
+            let html = '';
+            
+            weapons.forEach((weapon, index) => {
+                const isCurrent = index === state.currentWeapon;
+                const canAfford = state.money >= weapon.price;
+                html += `
+                    <div class="weapon ${isCurrent ? 'current' : ''}" onclick="buyMultiWeapon(${index})">
+                        <div style="font-size: 1.6em; font-weight: bold;">${weapon.name}</div>
+                        <div style="color: ${weapon.damage === Infinity ? '#ff4444' : '#4ecdc4'}; font-size: 1.4em;">
+                            Schaden: ${weapon.damage === Infinity ? '∞' : weapon.damage}
+                        </div>
+                        <div style="font-size: 1.5em; margin-top: 10px; color: ${canAfford ? '#4ecdc4' : '#ff6b6b'}">
+                            ${weapon.price === 0 ? 'START' : `$${weapon.price.toLocaleString()}`}
+                        </div>
+                        ${canAfford ? '✅' : '❌'}
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        function tapMultiToni() {
+            const state = gameState.multiplayer;
+            let damage = weapons[state.currentWeapon].damage * 2; // Multiplayer Bonus
+            
+            if (damage === Infinity) {
+                state.hp = 0;
+            } else {
+                state.hp -= damage;
+                state.money += damage * 1.5;
+                state.xp += damage;
+            }
+
+            if (state.hp <= 0) {
+                alert('🎉 BOSS BESIEGT! +5000$ Team Bonus!');
+                state.money += 5000;
+                state.hp = state.maxHp;
+            }
+            updateMultiDisplay();
+            saveGame();
+        }
+
+        function buyMultiWeapon(index) {
+            const state = gameState.multiplayer;
+            if (index <= state.currentWeapon) {
+                alert('Diese Waffe hast du schon! 💪');
+                return;
+            }
+            const weapon = weapons[index];
+            if (state.money >= weapon.price) {
+                state.money -= weapon.price;
+                state.currentWeapon = index;
+                updateMultiDisplay();
+                updateMultiWeaponShop();
+                alert(`✅ ${weapon.name} gekauft!`);
+                saveGame();
+            } else {
+                alert(`💰 Brauchst noch $${Math.ceil(weapon.price - state.money).toLocaleString()}`);
+            }
+        }
+
+        // === NAVIGATION ===
         function showScreen(screenId) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(screenId).classList.add('active');
         }
-        const showMainMenu = () => showScreen('mainMenu');
-        const showGame = () => showScreen('gameScreen');
-        const showWorkshop = () => { showScreen('workshopScreen'); updateWorkshopDisplay(); };
-        const showNameScreen = () => showScreen('nameScreen');
 
-        function updateAllDisplays() {
-            document.getElementById('menuPlayerName').innerText = `👤 Spieler: ${playerName}`;
-            document.getElementById('gamePlayerName').innerText = `👤 ${playerName}`;
-            document.getElementById('wsPlayerName').innerText = `👤 ${playerName}`;
-            updateDisplay();
-            updateWorkshopDisplay();
+        function startNormalMode() {
+            const name = document.getElementById('player-name').value.trim();
+            if (!name) return alert('Name eingeben!');
+            gameState.normal.playerName = name;
+            gameState.currentMode = 'normal';
+            loadGame();
+            showScreen('normal-game');
+            updateNormalDisplay();
         }
 
-        function hitToni() {
-            if (hp <= 0) return;
-            if (weaponData[currentWeapon].ammoUse > 0 && ammo <= 0) {
-                return alert('💥 Keine Munition mehr!');
-            }
-            if (!weaponData[currentWeapon].infinite && (weaponInventory[currentWeapon] || 0) <= 0) {
-                currentWeapon = 'baseball';
-                return alert('⚾ Keine Waffe mehr! Kaufe neue in der Werkstatt!');
-            }
-
-            let damage = weaponData[currentWeapon].power;
-            if (currentWeapon === 'nuke') {
-                hp = 0;
-            } else {
-                hp -= damage;
-            }
-            
-            if (!weaponData[currentWeapon].infinite) {
-                weaponInventory[currentWeapon]--;
-            }
-            if (weaponData[currentWeapon].ammoUse > 0) ammo--;
-            
-            credits += Math.floor(damage * 0.3);
-            
-            document.getElementById('gameBox').style.animation = 'shake 0.2s';
-            setTimeout(() => document.getElementById('gameBox').style.animation = '', 200);
-            
-            updateDisplay();
-            
-            if (hp <= 0) {
-                setTimeout(() => {
-                    alert('🎉 TONI ZERSTÖRT! +100 Credits BONUS! 🎉');
-                    credits += 100;
-                    hp = 1000;
-                    ammo += 20;
-                    updateDisplay();
-                }, 300);
-            }
+        function startMultiplayerMode() {
+            const name = document.getElementById('player-name').value.trim();
+            if (!name) return alert('Name eingeben!');
+            gameState.multiplayer.playerName = name;
+            gameState.currentMode = 'multiplayer';
+            loadGame();
+            showScreen('multiplayer-game');
+            updateMultiDisplay();
         }
 
-        function buyWeapon(weapon) {
-            let price = prices[weapon];
-            if (credits >= price || godMode) {
-                credits -= price;
-                weaponInventory[weapon] = (weaponInventory[weapon] || 0) + 1;
-                currentWeapon = weapon;
-                updateDisplay();
-                updateWorkshopDisplay();
-            } else {
-                alert('😩 Nicht genug Credits!');
-            }
-        }
+        // Normal Navigation
+        function showNormalGame() { showScreen('normal-game'); updateNormalDisplay(); }
+        function showNormalWeaponShop() { showScreen('normal-weapon-shop'); updateNormalDisplay(); updateNormalWeaponShop(); }
+        function showMainMenuFromNormal() { showScreen('main-menu'); }
 
-        function buyAmmo() {
-            if (credits >= prices.ammo || godMode) {
-                credits -= prices.ammo;
-                ammo += 50;
-                updateWorkshopDisplay();
-                updateDisplay();
-            }
-        }
+        // Multi Navigation
+        function showMultiGame() { showScreen('multiplayer-game'); updateMultiDisplay(); }
+        function showMultiWeaponShop() { showScreen('multi-weapon-shop'); updateMultiDisplay(); updateMultiWeaponShop(); }
+        function showMainMenuFromMulti() { showScreen('main-menu'); }
 
-        function updateDisplay() {
-            document.getElementById('credits').innerText = `💰 Credits: ${Math.floor(credits)}`;
-            document.getElementById('hp').innerText = `❤️ Toni HP: ${Math.floor(hp)}`;
-            let invCount = weaponData[currentWeapon].infinite ? '∞' : (weaponInventory[currentWeapon] || 0);
-            document.getElementById('weaponInfo').innerHTML = 
-                `${weaponData[currentWeapon].emoji} <strong>${weaponData[currentWeapon].name}</strong><br>
-                 ${invCount}× übrig | Munition: ${ammo}`;
-            drawToni();
-        }
-
-        function updateWorkshopDisplay() {
-            document.getElementById('wsCredits').innerText = Math.floor(credits);
-            document.getElementById('wsAmmo').innerText = ammo;
-        }
-
-        function drawToni() {
-            const canvas = document.getElementById('toniCanvas');
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, 450, 550);
-            
-            ctx.fillStyle = '#DEB887'; ctx.fillRect(40, 200, 370, 300);
-            ctx.strokeStyle = '#8B4513'; ctx.lineWidth = 12;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(50, 250); ctx.lineTo(400, 250);
-            ctx.moveTo(50, 350); ctx.lineTo(400, 350);
-            ctx.moveTo(225, 205); ctx.lineTo(225, 495);
-            ctx.stroke();
-            
-            ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 15;
-            const gradient = ctx.createRadialGradient(225, 140, 5, 225, 140, 55);
-            gradient.addColorStop(0, '#FFE4B5'); gradient.addColorStop(1, '#FFDBAC');
-            ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(225, 140, 55, 0, Math.PI*2); ctx.fill();
-            
-            ctx.fillStyle = '#8B4513'; 
-            ctx.beginPath(); ctx.arc(200, 120, 20, 0, Math.PI); ctx.arc(225, 110, 25, 0, Math.PI); ctx.arc(250, 125, 22, 0, Math.PI);
-            ctx.fill();
-            
-            ctx.fillStyle = '#4ECDC4'; ctx.fillRect(195, 195, 60, 80);
-            ctx.fillStyle = '#FF6B9D'; ctx.fillRect(165, 210, 45, 25); ctx.fillRect(240, 210, 45, 25);
-            ctx.fillRect(205, 275, 20, 90); ctx.fillRect(225, 275, 20, 90);
-            
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#2F3542';
-            ctx.beginPath(); ctx.arc(205, 130, 8, 0, Math.PI*2); ctx.arc(245, 130, 8, 0, Math.PI*2);
-            ctx.arc(225, 155, 15, 0.2, Math.PI-0.2); ctx.fill();
-            ctx.fillStyle = '#FF69B4'; ctx.beginPath(); ctx.arc(195, 145, 12, 0, Math.PI*2); ctx.arc(255, 145, 12, 0, Math.PI*2); ctx.fill();
-            
-            ctx.fillStyle = hp > 500 ? '#00FF7F' : hp > 200 ? '#FFD700' : '#FF4757';
-            ctx.fillRect(55, 220, (hp/1000)*340, 25);
-            ctx.strokeStyle = '#2F3542'; ctx.lineWidth = 5; ctx.strokeRect(55, 220, 340, 25);
-            ctx.fillStyle = '#FFF'; ctx.font = 'bold 24px Arial'; ctx.textAlign = 'center'; ctx.fillText(`${Math.floor(hp)}/1000`, 225, 240);
-            
-            ctx.font = 'bold 60px Arial'; ctx.fillText(weaponData[currentWeapon]?.emoji || '⚾', 195, 520);
-        }
-
-        const style = document.createElement('style');
-        style.textContent = `@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }`;
-        document.head.appendChild(style);
-
-        document.getElementById('playerNameInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') setPlayerName();
-        });
+        window.onload = function() {
+            loadGame();
+        };
+        window.onbeforeunload = saveGame;
     </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF
